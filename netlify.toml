@@ -1,0 +1,7 @@
+# Tells Netlify how to publish the website.
+# "site" is the folder visitors see. The command swaps the placeholder web
+# address in the pages for the project's real one (Netlify provides it as $URL),
+# so links and search engine tags stay right after a custom domain is added.
+[build]
+  publish = "site"
+  command = "sh build/set-domain.sh"
