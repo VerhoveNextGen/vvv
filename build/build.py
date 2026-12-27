@@ -472,7 +472,7 @@ program_page("3-month", "3-Month Commitment", "program-3-month.jpg", "Private 1-
     fmt_std,
     ["Club players adding a private edge to their week", "Players building consistent technical habits", "Athletes preparing for a season or tryout window"],
     [("Can I choose my session days?", "Yes — you lock in your preferred day(s) at booking. Zach confirms weekly availability."),
-     ("What if I miss a session?", "Missed sessions can be rescheduled within the same month where availability allows."),
+     ("What if I miss a session?", "With at least 24 hours' notice, missed sessions can be rescheduled within the same month where availability allows."),
      ("What does it cost?", "Sign up to get started. Zach will contact you to discuss pricing and the right options for your player.")],
     True, "Sign up to get started",
     "A 3-month block of private 1-on-1 football training with former pro Zach Verhoven in Cloverdale, BC. Train 1 or 2 days a week.")
@@ -663,7 +663,7 @@ terms_sections = [
         "Prices are in Canadian dollars. We will confirm the total price, any taxes and when payment is due before you commit to a paid program.",
         "If a payment is overdue, we may pause sessions until it is paid, after giving you reasonable notice."]),
     ("Missed and rescheduled sessions", [
-        "If you can't make a session, tell us as early as you can. Missed sessions can be rescheduled within the same month where availability allows.",
+        "If you can't make a session, please give us at least 24 hours' notice. With that notice, we will reschedule it within the same month where availability allows. With less than 24 hours' notice, we may not be able to offer a make-up session, but we will be fair about genuine emergencies and sudden illness.",
         "We may need to move or cancel a session because of weather, air quality, unsafe or closed fields, illness or an emergency. If we cancel, we will offer a make-up session or another fair solution, such as a credit or refund for that session."]),
     ("Cancelling a program and refunds", [
         "Many ongoing training programs are covered by British Columbia's consumer protection laws. Where they apply to your program:",
