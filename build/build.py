@@ -89,6 +89,7 @@ def footer(home=False):
         <li><a href="mailto:{EMAIL}">Email</a></li>
         <li><a href="/#contact">Contact</a></li>
         <li><a href="/privacy/">Privacy Policy</a></li>
+        <li><a href="/terms/">Terms &amp; Conditions</a></li>
       </ul></div>
     </div>
     <div class="foot-bottom"><span>© <span data-year>2026</span> Verhoven Next Gen. All rights reserved.</span><span>Cloverdale · British Columbia · Canada</span></div>
@@ -122,6 +123,11 @@ def form_open(name, extra_attr=""):
             f'<input type="hidden" name="form-name" value="{name}">'
             f'<input type="hidden" name="subject" data-remove-prefix value="{esc(subject)}">'
             f'<p class="hp"><label>Leave empty <input name="company_website" tabindex="-1" autocomplete="off"></label></p>')
+
+# Required tick box on every form, so each submission records that the terms were accepted.
+AGREE = ('<label class="agree"><input type="checkbox" name="agreed_to_terms" value="Yes" required>'
+         '<span>I have read and agree to the <a href="/terms/" target="_blank" rel="noopener">Terms &amp; Conditions</a>. '
+         'If the player is under 19, I am their parent or legal guardian.</span></label>')
 
 def write(path, content):
     full = os.path.join(SITE, path)
@@ -182,7 +188,7 @@ apply_form = form_open("apply") + '<div class="fields">' + \
     field("Playing Position", "position") + \
     '<label class="field"><span>Preferred Training Type</span><select name="training_type"><option>Private 1-on-1</option><option>Small Group</option><option>Mentorship</option><option>Not sure yet</option></select></label>' + \
     field("What are you working toward?", "goals", full=True, textarea=True) + \
-    '</div><button class="btn" type="submit">Apply Now <span class="arrow">→</span></button><p class="form-status" role="status"></p></form>'
+    '</div>' + AGREE + '<button class="btn" type="submit">Apply Now <span class="arrow">→</span></button><p class="form-status" role="status"></p></form>'
 
 home = head("Verhoven Next Gen — More Than a Footballer · Private Football Development, Cloverdale BC",
             "Private football development in Cloverdale, BC led by pro footballer Zach Verhoven. 1-on-1 and small-group training, 3 & 6-month programs. Book a free trial session.", "/") + header(home=True) + f"""
@@ -410,7 +416,7 @@ def program_page(slug, title, img, kicker, tag, facts, overview, includes, fmt, 
         field("Parent / Guardian Name", "guardian_name", req=True) + field("Email", "email", "email", req=True) + \
         field("Phone Number", "phone", "tel", req=True) + field("Current Club", "current_club") + '</div>' + day_block + \
         '<div class="fields">' + field("Anything Zach should know?", "notes", full=True, textarea=True) + '</div>' + \
-        f'<button class="btn" type="submit">{esc(cta)} <span class="arrow">→</span></button>' + \
+        AGREE + f'<button class="btn" type="submit">{esc(cta)} <span class="arrow">→</span></button>' + \
         '<p class="form-note">No payment required now — Zach will confirm details and payment options directly.</p><p class="form-status" role="status"></p></form>'
     page = head(f"{title} — Verhoven Next Gen", desc, f"/training/{slug}/", f"/assets/img/{img}") + header("#book") + f"""
 <main class="detail">
@@ -507,7 +513,7 @@ winter_form = form_open("winter-registration") + '<div class="fields">' + \
     field("Phone Number", "phone", "tel", req=True) + field("Current Club", "current_club") + \
     '<label class="field full"><span>Registering a sibling too?</span><select name="sibling"><option>No — one player</option><option>Yes — two players (50% off second)</option></select></label>' + \
     field("Anything Zach should know?", "notes", full=True, textarea=True) + \
-    '</div><button class="btn" type="submit">Submit Registration <span class="arrow">→</span></button><p class="form-status" role="status"></p></form>'
+    '</div>' + AGREE + '<button class="btn" type="submit">Submit Registration <span class="arrow">→</span></button><p class="form-status" role="status"></p></form>'
 w_inc = ["12 coached sessions across the winter block", "Verhoven Next Gen training shirt + shorts included", "Small-group, high-repetition technical training",
          "Indoor/turf field access booked and covered by us", "Ongoing feedback and mentorship from Zach", "Progress check-in at the halfway point"]
 w_qa = [("When and where does it run?", "October through December on Surrey United field access. Exact days and times are confirmed by email once you register."),
@@ -641,6 +647,90 @@ privacy = head("Privacy Policy — Verhoven Next Gen", "How Verhoven Next Gen ha
 """ + footer()
 write("privacy/index.html", privacy)
 
+# ------------------------------------------------------------------ TERMS
+# Each section is (heading, [paragraphs]). A list inside the paragraphs becomes bullet points.
+terms_sections = [
+    ("Who these terms are for", [
+        'These terms are an agreement between you and Verhoven Next Gen ("we", "us"), based in Cloverdale, British Columbia. They apply when you use this website, apply for or book training, take part in a session, or order from our shop.',
+        "If the player is under 19, a parent or legal guardian must read and accept these terms and make the booking for them. In these terms, \"you\" means the player and, for a player under 19, the parent or guardian too.",
+        "If we give you a separate written agreement for a program, that agreement comes first wherever the two say different things."]),
+    ("Applying and booking", [
+        "Sending a form is a request, not a confirmed booking. Your place is confirmed when we tell you so directly.",
+        "Please give us accurate information. We may turn down a request, for example because of scheduling, player safety or program fit."]),
+    ("Free trial sessions", [
+        "The free trial is one session, with no payment and no obligation to continue. A trial does not guarantee a place in a paid program."]),
+    ("Prices and payment", [
+        "Prices are in Canadian dollars. We will confirm the total price, any taxes and when payment is due before you commit to a paid program.",
+        "If a payment is overdue, we may pause sessions until it is paid, after giving you reasonable notice."]),
+    ("Missed and rescheduled sessions", [
+        "If you can't make a session, tell us as early as you can. Missed sessions can be rescheduled within the same month where availability allows.",
+        "We may need to move or cancel a session because of weather, air quality, unsafe or closed fields, illness or an emergency. If we cancel, we will offer a make-up session or another fair solution, such as a credit or refund for that session."]),
+    ("Cancelling a program and refunds", [
+        "Many ongoing training programs are covered by British Columbia's consumer protection laws. Where they apply to your program:",
+        ["You can cancel for any reason within 10 days after you receive a copy of your contract.",
+         "You may also be able to cancel later if there is a material change in your circumstances or in the services we provide.",
+         "Any refund is worked out the way the law requires."],
+        "To cancel, write to us at the email address at the bottom of this page. Nothing in these terms takes away a cancellation or refund right the law gives you."]),
+    ("The risks of training", [
+        "Football is a physical sport and injuries can happen even when everyone is careful. The risks include slips and falls, sprains, strains, fractures, concussion and other head injuries, contact with other players, balls, goals or equipment, uneven or wet surfaces, overexertion, and heat, cold or other weather conditions. In rare cases an injury can be serious or permanent.",
+        "By taking part, you confirm that you understand these risks and that the player is choosing to take part with them in mind. A parent or guardian confirms this for a player under 19."]),
+    ("Health and safety", [
+        "You are responsible for deciding whether the player is fit to train. If you are not sure, ask a doctor first. Our coaching is not medical advice.",
+        ["Tell us before training about any injury, medical condition, allergy or medication that could affect safe participation.",
+         "Stop and tell the coach right away if the player feels pain, dizziness or is unwell.",
+         "A player with a suspected concussion must stop training and should return only when a medical professional says it is safe.",
+         "Bring water, suitable footwear and shin pads, and follow the coach's safety instructions."],
+        "In an emergency, we may call emergency services and arrange medical help for the player. We will contact the parent or guardian as soon as we can. You are responsible for any medical or ambulance costs."]),
+    ("Behaviour", [
+        "We expect players, parents and guests to treat everyone with respect and to follow the rules of the field or facility. We may stop a session, or end someone's participation, for dangerous, abusive or seriously disruptive behaviour. Any refund in that case will follow your agreement and the law.",
+        "Parents are welcome to watch where the facility allows it. Unless we agree otherwise, we are responsible for supervising players only during the scheduled session, so please be on time for drop-off and pick-up."]),
+    ("No guaranteed results", [
+        "We work hard to help every player improve, but progress depends on many things we don't control. We don't promise team selection, academy places, scholarships, playing time or professional contracts."]),
+    ("Photos and video", [
+        "We may film or photograph sessions to give coaching feedback. We will ask for permission before using a recognizable image of a player for promotion, and will ask the parent or guardian if the player is under 19. Saying no does not affect the player's training.",
+        "If you send us game footage, please make sure you are allowed to share it. It stays yours, and we use it only for coaching."]),
+    ("Shop orders", [
+        "Shop items are ordered by email. An order is confirmed only when we reply with the final price, availability and how you will receive it. If an item arrives faulty or isn't what you ordered, contact us and we will put it right."]),
+    ("Website and content", [
+        "The Verhoven Next Gen name, logo, photos, videos and training materials belong to us or are used with permission. Please don't copy, sell or republish them without asking. Don't misuse this website, for example by sending false information or trying to break into it.",
+        "We try to keep the website accurate, but schedules, prices and programs can change. Links to other websites, such as Instagram, are covered by those websites' own terms."]),
+    ("Our responsibility to you", [
+        "We provide our coaching with reasonable care. To the fullest extent the law allows, we are not responsible for:",
+        ["injuries or losses that come from the ordinary risks of football and physical training described above;",
+         "injuries or losses caused by information you didn't give us, or by not following safety instructions;",
+         "lost, stolen or damaged personal belongings;",
+         "indirect losses, such as lost income or missed opportunities; and",
+         "delays or cancellations caused by events outside our reasonable control."],
+        "These limits do not apply where the law does not allow them. Nothing here removes the legal rights of a player under 19, or your rights under consumer protection law."]),
+    ("Privacy", [
+        'Our <a class="accent" href="/privacy/">Privacy Policy</a> explains how we handle the information you send us.']),
+    ("Problems and disputes", [
+        "If something goes wrong, please contact us first so we can try to fix it. These terms are governed by the laws of British Columbia and the laws of Canada that apply there. You can still use any complaint process, tribunal or court the law gives you."]),
+    ("Changes to these terms", [
+        "We may update these terms. The date at the top shows the latest version. Changes won't reduce your rights under a program you have already booked. If one part of these terms can't be enforced, the rest still applies."]),
+    ("Contact", [
+        'Questions about these terms, or want to cancel? Email <a class="accent" href="mailto:' + EMAIL + '">' + EMAIL + '</a>.']),
+]
+terms_html = ""
+for i, (heading, parts) in enumerate(terms_sections, 1):
+    terms_html += f"<h2>{i}. {esc(heading)}</h2>"
+    for part in parts:
+        terms_html += ("<ul>" + "".join(f"<li>{x}</li>" for x in part) + "</ul>") if isinstance(part, list) else f"<p>{part}</p>"
+terms = head("Terms & Conditions — Verhoven Next Gen", "The terms for training, bookings and shop orders with Verhoven Next Gen in Cloverdale, BC.", "/terms/") + header() + f"""
+<main>
+<section class="section bg-ink" style="padding-top:clamp(150px,16vw,180px)">
+  <div class="wrap legal">
+    {eyebrow("—", "Legal")}
+    <h1 style="font-size:clamp(48px,7vw,84px)">Terms &amp; <span class="accent">Conditions</span></h1>
+    <p class="lead" style="margin-top:20px">Last updated: December 27, 2026</p>
+    <p>Please read these before booking. Sections 7, 8 and 14 cover the risks of training and the limits of our responsibility.</p>
+    {terms_html}
+  </div>
+</section>
+</main>
+""" + footer()
+write("terms/index.html", terms)
+
 # ------------------------------------------------------------------ 404
 nf = head("Page not found — Verhoven Next Gen", "This page doesn't exist.", "/404.html") + header() + """
 <main><section class="section final" style="min-height:80vh;display:flex;align-items:center">
@@ -653,9 +743,9 @@ write("404.html", nf)
 
 # ------------------------------------------------------------------ extras
 write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
-urls = ["/", "/training/", "/training/3-month/", "/training/6-month/", "/training/free-trial/"] + (["/programs/winter/"] if WINTER else []) + ["/shop/", "/privacy/"]
+urls = ["/", "/training/", "/training/3-month/", "/training/6-month/", "/training/free-trial/"] + (["/programs/winter/"] if WINTER else []) + ["/shop/", "/privacy/", "/terms/"]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{DOMAIN}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
-write("_redirects", "/terms    /privacy/  301\n/cookies  /privacy/  301\n" +
+write("_redirects", "/cookies  /privacy/  301\n" +
       ("" if WINTER else "/programs/winter    /training/  302\n/programs/winter/*  /training/  302\n"))
 print("built", SITE)

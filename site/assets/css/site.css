@@ -615,3 +615,10 @@ h3 { font-size: clamp(30px, 3.4vw, 44px); }
 }
 .site-header.scrolled { background: rgba(12,13,16,.85); }
 .split > *, .faq-grid > * { min-width: 0; }
+
+/* terms: tick box on forms, lists on the legal pages */
+.agree { display: flex; gap: 12px; align-items: flex-start; margin-top: 26px; font-size: 14px; line-height: 1.5; color: rgba(250,250,250,.75); cursor: pointer; }
+.agree input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--purple); }
+.agree a { color: var(--purple); text-decoration: underline; }
+.legal ul { padding-left: 22px; display: grid; gap: 8px; }
+.legal h2 { font-size: clamp(26px, 3vw, 34px); }
