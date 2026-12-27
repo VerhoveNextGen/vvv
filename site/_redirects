@@ -1,2 +1,4 @@
 /terms    /privacy/  301
 /cookies  /privacy/  301
+/programs/winter    /training/  302
+/programs/winter/*  /training/  302

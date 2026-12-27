@@ -15,8 +15,16 @@ _cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site.json"
 _cfg = json.load(open(_cfg_path)) if os.path.exists(_cfg_path) else {}
 DOMAIN = os.environ.get("SITE_DOMAIN", _cfg.get("domain", "https://verhovenextgen.ca")).rstrip("/")
 
-NAV = [("Home", "/"), ("About", "/#about"), ("Training", "/training/"), ("Winter Program", "/programs/winter/"),
-       ("Shop", "/shop/"), ("Who's Next", "/#whos-next"), ("FAQ", "/#faq"), ("Contact", "/#contact")]
+# The winter program is off the website but saved here. To bring it back, set
+# "winter_program" to true in site.json, update the dates and price below, and rebuild.
+WINTER = bool(_cfg.get("winter_program", False))
+_winter_nav = [("Winter Program", "/programs/winter/")] if WINTER else []
+
+# The home page menu links to its own sections; the other pages have a shorter menu.
+NAV_HOME = [("About", "/#about"), ("Training", "/training/")] + _winter_nav + [("Shop", "/shop/"),
+            ("Who's Next", "/#whos-next"), ("FAQ", "/#faq"), ("Contact", "/#contact")]
+NAV_INNER = [("Home", "/"), ("Training", "/training/")] + _winter_nav + [("Shop", "/shop/"),
+             ("About", "/#about"), ("Contact", "/#contact")]
 
 def esc(s): return html.escape(s, quote=True)
 
@@ -47,30 +55,32 @@ def head(title, desc, path, image="/assets/img/hero-huddle.jpg"):
 <body>
 """
 
-def header(cta_href="/#contact"):
-    links = "".join(f'<a href="{h}">{esc(t)}</a>' for t, h in NAV)
+def header(cta_href="/#contact", home=False):
+    links = "".join(f'<a href="{h}">{esc(t)}</a>' for t, h in (NAV_HOME if home else NAV_INNER))
     return f"""<header class="site-header">
   <div class="wrap">
     <a class="brand" href="/" aria-label="Verhoven Next Gen home">
-      <img src="/assets/img/verhoven-logo.jpg" alt="Verhoven Next Gen logo" width="40" height="40">
-      <span class="brand-text"><span>Verhoven</span><span>Next Gen</span></span>
+      <img src="/assets/img/logo-mark.webp" alt="Verhoven Next Gen logo" width="40" height="40">
+      <span class="brand-text">Verhoven <span>Next Gen</span></span>
     </a>
     <nav class="nav" aria-label="Main">{links}</nav>
-    <a class="btn header-cta" href="{cta_href}">Book a<br>Session <span class="arrow">→</span></a>
+    <a class="btn header-cta" href="{cta_href}">Book a Session <span class="arrow">→</span></a>
     <button class="menu-btn" aria-label="Open menu" aria-expanded="false"><span></span></button>
   </div>
 </header>
 <div class="mobile-menu">{links}<a class="btn" href="{cta_href}">Book a Session <span class="arrow">→</span></a></div>
+{f'<div class="mobile-cta"><a class="btn" href="{cta_href}">Book a Session <span class="arrow">→</span></a></div>' if home else ''}
 """
 
-def footer():
-    nav = "".join(f'<li><a href="{h}">{esc(t)}</a></li>' for t, h in NAV)
+def footer(home=False):
+    items = [("Home", "/")] + NAV_HOME if home else NAV_INNER[:-1] + [("FAQ", "/#faq"), NAV_INNER[-1]]
+    nav = "".join(f'<li><a href="{h}">{esc(t)}</a></li>' for t, h in items)
     return f"""<footer class="site-footer">
   <div class="wrap">
     <div class="foot-grid">
       <div>
         <div class="foot-brand">Verhoven <span>Next Gen</span></div>
-        <div class="foot-tag">Who's Next? · More Than Football</div>
+        <div class="foot-tag">Who's Next?{"" if home else " · More Than Football"}</div>
         <p>Cloverdale, British Columbia · Private football development, mentorship and elite mindset training.</p>
       </div>
       <div><h4>Navigate</h4><ul>{nav}</ul></div>
@@ -133,13 +143,13 @@ marquee = "".join(f"<span>{esc(m)}</span>" for m in marquee_items * 2)
 programs_home = [
     ("01", "Most Popular", "3 months · Sign up to get started", "3-Month Commitment",
      "A full development block of private 1-on-1 sessions with Zach. Lock in 1 or 2 training days a week and build habits that hold up in games.",
-     "Sign up to get started", "/training/3-month/", "player-portrait.jpg", True),
+     "Sign up to get started", "/training/3-month/", "program-3-month.jpg", True),
     ("02", "Program", "6 months · Sign up to get started", "6-Month Commitment",
      "The long game. Sustained private training, game footage reviews and ongoing mentorship across a full season.",
-     "Sign up to get started", "/training/6-month/", "zach-coaching.jpg", False),
+     "Sign up to get started", "/training/6-month/", "program-6-month.jpg", False),
     ("03", "Program", "One session · Free", "Free Trial Session",
      "Includes one free trial session with Zach. Technical assessment, honest feedback, no payment and no obligation.",
-     "Book a Free Trial", "/training/free-trial/", "zach-huddle.jpg", False),
+     "Book a Free Trial", "/training/free-trial/", "program-free-trial.jpg", False),
 ]
 cards = ""
 for n, badge, meta, title, text, go, href, img, feat in programs_home:
@@ -163,7 +173,7 @@ faqs = [
     ("How often should I train?", "Consistency wins. Most players see real progress training 1–3 sessions per week alongside their club commitments."),
 ]
 
-ig = "".join(f'<a href="{IG}" target="_blank" rel="noopener"><img src="/assets/img/ig-purple-{i}.jpg" alt="Verhoven Next Gen reel {i}" loading="lazy"><span class="cap"><span>Reel 0{i}</span><b>↗</b></span></a>' for i in range(1, 7))
+ig = "".join(f'<a href="{IG}" target="_blank" rel="noopener"><img src="/assets/img/{f}.jpg" alt="Verhoven Next Gen reel {i}" loading="lazy"{' style="object-position:center top"' if i in (3, 5) else ''}><span class="cap"><span>Reel 0{i}</span><b>↗</b></span></a>' for i, f in enumerate(["ig-1", "ig-purple-2", "ig-purple-3", "ig-purple-4", "ig-5", "ig-purple-6"], 1))
 
 apply_form = form_open("apply") + '<div class="fields">' + \
     field("Full Name", "full_name", req=True) + field("Player Age", "player_age", "number", req=True) + \
@@ -174,15 +184,15 @@ apply_form = form_open("apply") + '<div class="fields">' + \
     field("What are you working toward?", "goals", full=True, textarea=True) + \
     '</div><button class="btn" type="submit">Apply Now <span class="arrow">→</span></button><p class="form-status" role="status"></p></form>'
 
-home = head("Verhoven Next Gen — More Than Football · Private Football Development, Cloverdale BC",
-            "Private football development in Cloverdale, BC led by pro footballer Zach Verhoven. 1-on-1 and small-group training, 3 & 6-month programs. Book a free trial session.", "/") + header() + f"""
+home = head("Verhoven Next Gen — More Than a Footballer · Private Football Development, Cloverdale BC",
+            "Private football development in Cloverdale, BC led by pro footballer Zach Verhoven. 1-on-1 and small-group training, 3 & 6-month programs. Book a free trial session.", "/") + header(home=True) + f"""
 <main>
 <section class="hero" id="home">
   <div class="hero-bg"><img src="/assets/img/hero-huddle.jpg" alt="Verhoven Next Gen players in purple huddle on the training pitch" fetchpriority="high"></div>
-  <div class="hero-mark"><img src="/assets/img/verhoven-logo.jpg" alt="Verhoven Next Gen monogram"></div>
+  <div class="hero-mark"><img src="/assets/img/logo-hero.webp" alt="Verhoven Next Gen monogram"></div>
   <div class="wrap">
     <div class="eyebrow">Cloverdale, British Columbia</div>
-    <h1>More than<br><span class="accent">football</span><span class="sq"></span></h1>
+    <h1>More than<br><span class="accent italic">football</span>.</h1>
     <div class="sub"><span>More Than Football</span></div>
     <p class="tagline">Talent alone isn't enough. Everything is earned.</p>
     <div class="btn-row">
@@ -220,13 +230,13 @@ home = head("Verhoven Next Gen — More Than Football · Private Football Develo
 <section class="section bg-bone" id="training">
   <div class="wrap">
     <div class="training-head reveal">
-      <div>{eyebrow("02", "Training")}<h2>Pick your<br><span class="italic">pathway</span>.</h2></div>
+      {eyebrow("02", "Training")}<h2>Pick your<br><span class="italic">pathway</span>.</h2>
       <p class="lead">Three ways to train with Zach: a 3-month block, a 6-month block, or a free trial session to see the standard first. Every option is coached directly by Zach.</p>
     </div>
     <div class="cards">{cards}</div>
     <div class="training-links">
-      <a class="btn" href="/training/">See all programs <span class="arrow">→</span></a>
-      <a class="btn btn-ghost" href="/programs/winter/">Winter Program <span class="arrow">→</span></a>
+      <a class="btn btn-dark" href="/training/">See all programs <span class="arrow">→</span></a>
+      {'<a class="btn btn-ghost" href="/programs/winter/">Winter Program <span class="arrow">→</span></a>' if WINTER else ''}
       <a class="btn btn-ghost" href="/shop/">Shop kit &amp; merch <span class="arrow">→</span></a>
     </div>
   </div>
@@ -250,7 +260,7 @@ home = head("Verhoven Next Gen — More Than Football · Private Football Develo
     </div>
     <div class="about-copy reveal">
       {eyebrow("04", "About Zach")}
-      <h2>Built by a player<br>who's been <span class="accent">there</span>.</h2>
+      <h2>Built by a player<br>who's <span class="italic">been there</span>.</h2>
       <p>Founder and Head Trainer Zach Verhoven brings firsthand experience from over 100 professional matches and seven seasons in the Canadian Premier League.</p>
       <p>Born in Surrey, BC, his development pathway mirrors the journey many young local players aspire to follow. He progressed through the Vancouver Whitecaps FC academy system and Surrey United BCSPL before earning a full ride athletic scholarship to the University of British Columbia, where he competed for the varsity soccer program.</p>
       <p>Drafted into the Canadian Premier League in 2019, Zach went on to play for Pacific FC, Atlético Ottawa, and Vancouver FC. His career also gave him the opportunity to compete internationally in Spain, China, Australia, Fiji, and the United States, facing top academies and clubs abroad.</p>
@@ -263,7 +273,6 @@ home = head("Verhoven Next Gen — More Than Football · Private Football Develo
 </section>
 
 <section class="section bg-ink whos-next" id="whos-next">
-  <div class="bg"><img src="/assets/img/team-group.jpg" alt="" loading="lazy"></div>
   <span id="contact" style="position:absolute;top:0"></span>
   <div class="wrap split">
     <div class="reveal">
@@ -286,7 +295,7 @@ home = head("Verhoven Next Gen — More Than Football · Private Football Develo
 <section class="section bg-ink" id="results" hidden>
   <div class="wrap">
     {eyebrow("06", "Results")}
-    <h2>The work <span class="accent">speaks</span>.</h2>
+    <h2>The work <span class="accent italic">speaks</span>.</h2>
     <div class="results-grid">
       <article class="result"><span class="mono">Athlete 01</span><p>"Short result or quote goes here."</p><footer><b>Player Name</b><span>Club / Level</span></footer></article>
       <article class="result"><span class="mono">Athlete 02</span><p>"Short result or quote goes here."</p><footer><b>Player Name</b><span>Club / Level</span></footer></article>
@@ -298,18 +307,18 @@ home = head("Verhoven Next Gen — More Than Football · Private Football Develo
 <section class="section bg-ink">
   <div class="wrap">
     <div class="ig-head reveal">
-      <div>{eyebrow("06", "Instagram")}<h2>Follow the <span class="accent">journey</span></h2></div>
+      <div>{eyebrow("06", "Instagram")}<h2>Follow the <span class="accent italic">journey</span></h2></div>
       <a class="btn btn-ghost" href="{IG}" target="_blank" rel="noopener">Follow @verhovenextgen <span class="arrow">↗</span></a>
     </div>
     <div class="ig-grid reveal">{ig}</div>
   </div>
 </section>
 
-<section class="section bg-ink" id="faq" style="border-top:1px solid var(--line)">
+<section class="section bg-bone" id="faq">
   <div class="wrap faq-grid">
     <div class="reveal">
       {eyebrow("07", "FAQ")}
-      <h2>Questions,<br><span class="accent">answered</span>.</h2>
+      <h2>Questions,<br><span class="italic">answered</span>.</h2>
       <p class="lead">Still wondering if it's the right fit? Reach out — we'll talk it through.</p>
     </div>
     <div class="reveal">{faq_list(faqs)}</div>
@@ -320,16 +329,16 @@ home = head("Verhoven Next Gen — More Than Football · Private Football Develo
   <div class="bg"><img src="/assets/img/player-purple-dribble-2.jpg" alt="" loading="lazy"></div>
   <div class="wrap reveal">
     {eyebrow("08", "Final Whistle")}
-    <h2>Your next level<br><span class="accent">starts now</span>.</h2>
+    <h2>Your next level<br>starts <span class="accent italic">now</span>.</h2>
     <p class="lead">Stop waiting to feel ready. Build the confidence, skill and mentality to become the player you know you can be.</p>
     <div class="btn-row">
-      <a class="btn" href="/training/free-trial/">Book a Free Trial <span class="arrow">→</span></a>
+      <a class="btn" href="#contact">Book a Session <span class="arrow">→</span></a>
       <a class="btn btn-ghost" href="#contact">Apply for Training <span class="arrow">→</span></a>
     </div>
   </div>
 </section>
 </main>
-""" + footer()
+""" + footer(home=True)
 write("index.html", home)
 
 # ------------------------------------------------------------------ TRAINING OVERVIEW
@@ -341,32 +350,33 @@ progs = [
     ("03", None, "Free Trial Session", "One free session with Zach. See the standard before you commit.",
      [("Length", "One session"), ("Format", "Private 1-on-1"), ("Price", "Free")], "/training/free-trial/", "Book a Free Trial"),
 ]
-plist = """<a class="prog winter reveal" href="/programs/winter/">
-  <div class="n">12</div>
-  <div><span class="badge">New · Oct / Nov / Dec</span><h2>12-Week Winter Program</h2>
+winter_card = """<a class="prog-wide reveal" href="/programs/winter/">
+  <div><span class="mono k">New · Oct / Nov / Dec</span><h2>12-Week Winter Program</h2>
   <p>12 coached sessions across the winter block — $575 including Verhoven Next Gen training shirt and shorts. Sibling discount available.</p></div>
-  <span class="go">Learn More →</span></a>"""
+  <span class="btn">Learn More <span class="arrow">→</span></span></a>""" if WINTER else ""
+plist = ""
 for n, badge, title, text, facts, href, go in progs:
-    b = f'<span class="badge">{badge}</span><br>' if badge else ''
+    b = f'<span class="badge">{badge}</span>' if badge else ''
     dl = "".join(f"<div><dt>{k}</dt><dd>{esc(v)}</dd></div>" for k, v in facts)
-    plist += f"""<a class="prog reveal" href="{href}"><div class="n">{n}</div>
-  <div>{b}<span class="mono k">Program {n}</span><h2>{esc(title)}</h2><p>{esc(text)}</p><dl>{dl}</dl></div>
-  <span class="go">{esc(go)} →</span></a>"""
+    plist += f"""<a class="prog{' featured' if badge else ''} reveal" href="{href}">{b}
+  <span class="mono k">Program {n}</span><h2>{esc(title)}</h2><p>{esc(text)}</p><dl>{dl}</dl>
+  <span class="go"><span>{esc(go)}</span><span>→</span></span></a>"""
 
 training = head("Private Football Training Programs in Cloverdale, BC — Verhoven Next Gen",
-                "3-month and 6-month private 1-on-1 football training blocks, a 12-week winter program and a free trial session — all coached directly by former pro Zach Verhoven.",
+                "3-month and 6-month private 1-on-1 football training blocks" + (", a 12-week winter program" if WINTER else "") + " and a free trial session — all coached directly by former pro Zach Verhoven.",
                 "/training/", "/assets/img/zach-coaching.jpg") + header("/training/free-trial/") + f"""
 <main>
 <section class="page-hero">
   <div class="bg"><img src="/assets/img/zach-coaching.jpg" alt=""></div>
   <div class="wrap">
     {eyebrow("01", "Training")}
-    <h1 class="long">Private football training programs in Cloverdale, BC — Pick your <span class="accent italic">pathway</span>.</h1>
+    <h1><span class="sr-only">Private football training programs in Cloverdale, BC — </span>Pick your <span class="accent italic">pathway</span>.</h1>
     <p class="lead" style="max-width:640px">Whether you're starting with a free trial session or committing to a full six-month development block, there's a program built to move your game forward. Every option is coached directly by Zach.</p>
   </div>
 </section>
 <section class="section bg-ink" style="padding-top:0">
   <div class="wrap">
+    {winter_card}
     <div class="program-list">{plist}</div>
     <div class="notsure reveal">
       <div><span class="mono" style="color:var(--purple)">Not sure which fits?</span><h3>Start with a free trial.</h3>
@@ -388,10 +398,10 @@ def program_page(slug, title, img, kicker, tag, facts, overview, includes, fmt, 
     day_block = ""
     if days:
         day_block = """<div class="fields" style="margin-top:8px">
-<div class="field"><span>Days per week</span><div class="choices">
+<div class="field full inline"><span>Days per week</span><div class="choices">
 <label><input type="radio" name="days_per_week" value="1" checked><span>1× / week</span></label>
 <label><input type="radio" name="days_per_week" value="2"><span>2× / week</span></label></div></div>
-<div class="field"><span>Preferred day <em data-day-count style="font-style:normal">(0/1)</em></span><div class="choices">""" + \
+<div class="field full"><span>Preferred day <em data-day-count style="font-style:normal">(0/1)</em></span><div class="choices">""" + \
             "".join(f'<label><input type="checkbox" name="preferred_days" value="{d}"><span>{d}</span></label>' for d in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) + \
             "</div></div></div>"
     fname = "book-" + slug
@@ -403,7 +413,7 @@ def program_page(slug, title, img, kicker, tag, facts, overview, includes, fmt, 
         f'<button class="btn" type="submit">{esc(cta)} <span class="arrow">→</span></button>' + \
         '<p class="form-note">No payment required now — Zach will confirm details and payment options directly.</p><p class="form-status" role="status"></p></form>'
     page = head(f"{title} — Verhoven Next Gen", desc, f"/training/{slug}/", f"/assets/img/{img}") + header("#book") + f"""
-<main>
+<main class="detail">
 <section class="page-hero">
   <div class="bg"><img src="/assets/img/{img}" alt=""></div>
   <div class="wrap">
@@ -419,26 +429,26 @@ def program_page(slug, title, img, kicker, tag, facts, overview, includes, fmt, 
   <div class="wrap split">
     <div class="reveal">{eyebrow("02", "Overview")}<h2>What this program <span class="accent italic">is</span>.</h2>
       {''.join(f'<p class="lead" style="margin:24px 0 0">{esc(p)}</p>' for p in overview)}</div>
-    <div class="reveal"><div class="eyebrow" style="color:var(--purple)">What's included</div><ul class="inc-list">{inc}</ul></div>
+    <div class="reveal"><div class="mono" style="color:var(--purple);margin-bottom:16px">What's included</div><ul class="inc-list">{inc}</ul></div>
   </div>
 </section>
 <section class="section bg-bone">
   <div class="wrap split">
-    <div class="reveal">{eyebrow("03", "Format")}<h2>How the sessions <span class="accent">run</span>.</h2><ol class="steps">{steps}</ol></div>
-    <div class="reveal">{eyebrow("04", "Who it's for")}<h2>Built for these <span class="accent">players</span>.</h2><ul class="ticks">{ticks}</ul></div>
+    <div class="reveal">{eyebrow("03", "Format")}<h2>How the sessions <span class="italic">run</span>.</h2><ol class="steps">{steps}</ol></div>
+    <div class="reveal">{eyebrow("04", "Who it's for")}<h2>Built for these <span class="italic">players</span>.</h2><ul class="ticks">{ticks}</ul></div>
   </div>
 </section>
 <section class="section bg-ink">
   <div class="wrap faq-grid">
-    <div class="reveal">{eyebrow("05", "FAQ")}<h2>Common <span class="accent">questions</span>.</h2></div>
+    <div class="reveal">{eyebrow("05", "FAQ")}<h2>Common <span class="accent italic">questions</span>.</h2></div>
     <div class="reveal">{faq_list(pfaq)}</div>
   </div>
 </section>
 <section class="section bg-ink" id="book" style="padding-top:0">
   <div class="wrap split">
-    <div class="reveal">{eyebrow("06", "Book Now")}<h2>Reserve <span class="accent">{esc(title)}</span>.</h2>
+    <div class="reveal">{eyebrow("06", "Book Now")}<h2>Reserve <span class="accent italic">{esc(title)}</span>.</h2>
       <p class="lead" style="margin-top:24px">Send in your details. Zach follows up personally to confirm availability, scheduling, pricing and next steps.</p></div>
-    <div class="form-card reveal"><header><div><span class="mono" style="color:var(--ash);font-size:10px">Booking · {esc(title)}</span><h3 style="margin-top:8px">{esc(cta)}</h3></div><span class="mono">Step 01</span></header>{form}</div>
+    <div class="form-card reveal"><header><div><span class="mono" style="color:var(--ash);font-size:10px">Booking · {esc(title)}</span><h3 style="margin-top:8px">Sign up to get started</h3></div><span class="mono">Step 01</span></header>{form}</div>
   </div>
 </section>
 </main>
@@ -446,7 +456,7 @@ def program_page(slug, title, img, kicker, tag, facts, overview, includes, fmt, 
     write(f"training/{slug}/index.html", page)
 
 fmt_std = ["Speed & agility", "Technical work", "1v1 / 2v2 / 3v3", "Small sided games / crossing & finishing", "Feedback"]
-program_page("3-month", "3-Month Commitment", "player-dribble.jpg", "Private 1-on-1",
+program_page("3-month", "3-Month Commitment", "program-3-month.jpg", "Private 1-on-1",
     "A full development block. Long enough to build habits that hold up in games.",
     [("Length", "3 months", ""), ("Format", "Private 1-on-1", ""), ("Get started", "Sign up to get started", "Sign up and discuss pricing directly with Zach")],
     ["The 3-month commitment is a full development block coached directly by Zach. You lock in your training days, and every session builds on the last — receiving under pressure, first touch, 1v1s, finishing.",
@@ -461,7 +471,7 @@ program_page("3-month", "3-Month Commitment", "player-dribble.jpg", "Private 1-o
     True, "Sign up to get started",
     "A 3-month block of private 1-on-1 football training with former pro Zach Verhoven in Cloverdale, BC. Train 1 or 2 days a week.")
 
-program_page("6-month", "6-Month Commitment", "zach-coaching.jpg", "Private 1-on-1 + mentorship",
+program_page("6-month", "6-Month Commitment", "program-6-month.jpg", "Private 1-on-1 + mentorship",
     "The long game. Real training volume, real feedback, real mentorship.",
     [("Length", "6 months", ""), ("Format", "Private 1-on-1 + mentorship", ""), ("Get started", "Sign up to get started", "Sign up and discuss pricing directly with Zach")],
     ["The 6-month commitment is the most complete way to work with Zach: sustained training volume, feedback on your actual games, and mentorship around the parts of the game that don't happen on the pitch.",
@@ -476,7 +486,7 @@ program_page("6-month", "6-Month Commitment", "zach-coaching.jpg", "Private 1-on
     True, "Sign up to get started",
     "Six months of private 1-on-1 football training, game footage reviews and mentorship with former pro Zach Verhoven in Cloverdale, BC.")
 
-program_page("free-trial", "Free Trial Session", "zach-huddle.jpg", "Private 1-on-1",
+program_page("free-trial", "Free Trial Session", "program-free-trial.jpg", "Private 1-on-1",
     "One free session with Zach. See the standard before you commit.",
     [("Length", "One session", ""), ("Format", "Private 1-on-1", ""), ("Investment", "Free", "Includes one free trial session")],
     ["The free trial is exactly what it sounds like: one free session with Zach, no payment and no obligation. You train, you get honest feedback, and you decide from there.",
@@ -567,7 +577,8 @@ winter = head("12-Week Winter Program — Verhoven Next Gen",
 </section>
 </main>
 """ + footer()
-write("programs/winter/index.html", winter)
+if WINTER:
+    write("programs/winter/index.html", winter)
 
 # ------------------------------------------------------------------ SHOP
 products = [
@@ -642,8 +653,9 @@ write("404.html", nf)
 
 # ------------------------------------------------------------------ extras
 write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
-urls = ["/", "/training/", "/training/3-month/", "/training/6-month/", "/training/free-trial/", "/programs/winter/", "/shop/", "/privacy/"]
+urls = ["/", "/training/", "/training/3-month/", "/training/6-month/", "/training/free-trial/"] + (["/programs/winter/"] if WINTER else []) + ["/shop/", "/privacy/"]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{DOMAIN}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
-write("_redirects", "/terms    /privacy/  301\n/cookies  /privacy/  301\n")
+write("_redirects", "/terms    /privacy/  301\n/cookies  /privacy/  301\n" +
+      ("" if WINTER else "/programs/winter    /training/  302\n/programs/winter/*  /training/  302\n"))
 print("built", SITE)
